@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nail Salon Booking in Japan — Traveler Survey</title>
+<style>
+  :root{
+    --bg:#FBF7F5;
+    --card:#FFFFFF;
+    --ink:#211A18;
+    --muted:#7A6B66;
+    --line:#E8DED9;
+    --accent:#B65F55;
+    --accent-soft:#F6E9E6;
+    --ok:#3F7A63;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .progress-wrap{position:sticky;top:0;z-index:20;background:rgba(251,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .progress-inner{max-width:720px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px}
+  .bar{flex:1;height:4px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+
+  main{max-width:720px;margin:0 auto;padding:0 24px 96px}
+
+  header.hero{padding:56px 0 8px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 14px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:34px;line-height:1.2;margin:0 0 16px;letter-spacing:-.01em}
+  .lede{color:var(--muted);font-size:16px;margin:0 0 8px;max-width:56ch}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+  .meta b{color:var(--ink);font-weight:600}
+
+  section.step{display:none;padding-top:34px}
+  section.step.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .sec-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:26px}
+  .intro-note{background:var(--accent-soft);border-radius:10px;padding:14px 16px;font-size:14.5px;color:#6B443E;margin-bottom:26px}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:18px}
+  .q.hidden{display:none}
+  .qnum{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:6px}
+  .qtext{font-size:17px;font-weight:600;margin:0 0 4px;line-height:1.4}
+  .qhint{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .qhint.nomargin{margin-bottom:14px}
+
+  label.opt{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-radius:9px;cursor:pointer;transition:background .15s;font-size:15px}
+  label.opt:hover{background:#FAF5F3}
+  label.opt input{margin:4px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none;cursor:pointer}
+  label.opt.checked{background:var(--accent-soft)}
+
+  .scale{display:flex;gap:8px;margin-top:6px}
+  .scale label{flex:1;text-align:center;border:1px solid var(--line);border-radius:9px;padding:12px 4px;cursor:pointer;font-size:15px;font-weight:600;transition:.15s;background:#fff}
+  .scale label:hover{border-color:var(--accent)}
+  .scale input{position:absolute;opacity:0;pointer-events:none}
+  .scale label.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+  .scale-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px}
+
+  table.matrix{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+  table.matrix th{font-weight:500;color:var(--muted);font-size:12px;padding:0 4px 10px;text-align:center;line-height:1.25}
+  table.matrix th:first-child{text-align:left;width:44%}
+  table.matrix td{padding:9px 4px;text-align:center;border-top:1px solid var(--line)}
+  table.matrix td:first-child{text-align:left;padding-right:12px;line-height:1.35}
+  table.matrix input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+
+  input[type=text],input[type=email],textarea{
+    width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font:inherit;font-size:15px;
+    background:#fff;color:var(--ink);resize:vertical;margin-top:6px
+  }
+  input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .inline-input{margin-left:27px;margin-top:-4px;margin-bottom:6px;max-width:340px}
+
+  .concept{border:1px solid var(--accent);background:#fff;border-radius:14px;padding:24px;margin-bottom:22px;position:relative}
+  .concept:before{content:"The idea";position:absolute;top:-9px;left:20px;background:var(--bg);padding:0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .concept p{margin:0;font-family:Georgia,serif;font-size:17.5px;line-height:1.6}
+
+  .counter{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .counter.full{color:var(--ok);font-weight:600}
+
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:30px}
+  button{font:inherit;font-size:15px;font-weight:600;border-radius:99px;cursor:pointer;transition:.18s;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:#fff;padding:13px 30px}
+  .btn-primary:hover{background:#9E4E45}
+  .btn-ghost{background:transparent;color:var(--muted);padding:13px 8px}
+  .btn-ghost:hover{color:var(--ink)}
+  .btn-ghost[hidden]{visibility:hidden}
+
+  .end{text-align:center;padding:70px 0}
+  .end h2{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 12px}
+  .end p{color:var(--muted);max-width:44ch;margin:0 auto 26px}
+  .answers{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:left;font-size:13.5px;max-height:340px;overflow:auto;margin-top:20px}
+  .answers h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  .answers dl{margin:0}
+  .answers dt{font-weight:600;margin-top:12px;color:var(--ink)}
+  .answers dt:first-child{margin-top:0}
+  .answers dd{margin:2px 0 0;color:var(--muted)}
+
+  .disq{display:none;text-align:center;padding:80px 0}
+  .disq h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 10px}
+  .disq p{color:var(--muted)}
+
+  @media(max-width:560px){
+    h1{font-size:27px}
+    main{padding:0 16px 80px}
+    .progress-inner{padding:12px 16px}
+    .q{padding:18px 16px 14px}
+    table.matrix{font-size:13px}
+    table.matrix th{font-size:11px}
+    .scale label{padding:11px 2px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="bar"><span id="barfill"></span></div>
+    <div class="pct" id="pct">Intro</div>
+  </div>
+</div>
+
+<main>
+
+<!-- ======== INTRO ======== -->
+<section class="step active" id="s0">
+  <header class="hero">
+    <p class="eyebrow">User research · 5 minutes</p>
+    <h1>Getting your nails done in Japan — how did that go?</h1>
+    <p class="lede">We're building something for travelers who want salon appointments in Japan without the guesswork. Before we build the wrong thing, we'd like to hear what actually happened to you.</p>
+    <p class="lede">There are no right answers, and we're not selling anything. "It never occurred to me" is a genuinely useful answer.</p>
+    <div class="meta">
+      <div><b>~20</b> questions for most people</div>
+      <div><b>5 min</b> to finish</div>
+      <div><b>Anonymous</b> unless you choose otherwise</div>
+    </div>
+  </header>
+  <div class="nav">
+    <button class="btn-ghost" hidden>Back</button>
+    <button class="btn-primary" data-next>Start →</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 1: SCREENER ======== -->
+<section class="step" id="s1">
+  <div class="sec-label">Part 1 of 5 · About you</div>
+
+  <div class="q" data-q="Q1">
+    <div class="qnum">Question 1</div>
+    <p class="qtext">Which of these describes you?</p>
+    <p class="qhint">Pick one</p>
+    <label class="opt"><input type="radio" name="q1" value="been"><span>I've traveled to Japan as a tourist in the last 3 years</span></label>
+    <label class="opt"><input type="radio" name="q1" value="planning"><span>I haven't been yet, but I'm planning a trip within 12 months</span></label>
+    <label class="opt"><input type="radio" name="q1" value="resident"><span>I live in Japan and I'm not a native Japanese speaker</span></label>
+    <label class="opt"><input type="radio" name="q1" value="none"><span>Neither of these</span></label>
+  </div>
+
+  <div class="q" data-q="Q2">
+    <div class="qnum">Question 2</div>
+    <p class="qtext">How often do you get your nails done professionally?</p>
+    <p class="qhint">Manicure, gel, extensions or nail art — at a salon</p>
+    <label class="opt"><input type="radio" name="q2" value="2-3w"><span>Every 2–3 weeks</span></label>
+    <label class="opt"><input type="radio" name="q2" value="monthly"><span>About once a month</span></label>
+    <label class="opt"><input type="radio" name="q2" value="2-3m"><span>Every 2–3 months</span></label>
+    <label class="opt"><input type="radio" name="q2" value="rare"><span>A few times a year, or special occasions only</span></label>
+    <label class="opt"><input type="radio" name="q2" value="diy"><span>I do them myself at home</span></label>
+    <label class="opt"><input type="radio" name="q2" value="never"><span>Never</span></label>
+  </div>
+
+  <div class="q" data-q="Q3">
+    <div class="qnum">Question 3</div>
+    <p class="qtext">How many times have you been to Japan?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q3" value="0"><span>This will be my first time</span></label>
+    <label class="opt"><input type="radio" name="q3" value="1"><span>Once</span></label>
+    <label class="opt"><input type="radio" name="q3" value="2-3"><span>2–3 times</span></label>
+    <label class="opt"><input type="radio" name="q3" value="4+"><span>4 or more times, or I live there</span></label>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" data-back>← Back</button>
+    <button class="btn-primary" data-next>Continue →</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 2: BEHAVIOR ======== -->
+<section class="step" id="s2">
+  <div class="sec-label">Part 2 of 5 · What actually happened</div>
+  <div class="intro-note">Think about your <b>most recent trip to Japan</b>. If you haven't been yet, answer about your most recent trip abroad.</div>
+
+  <div class="q" data-q="Q4">
+    <div class="qnum">Question 4</div>
+    <p class="qtext">On that trip, did getting your nails done come up at all?</p>
+    <p class="qhint">Pick one</p>
+    <label class="opt"><input type="radio" name="q4" value="searched_went"><span>Yes — I searched for a salon and went</span></label>
+    <label class="opt"><input type="radio" name="q4" value="searched_no"><span>Yes — I searched for a salon but never booked</span></label>
+    <label class="opt"><input type="radio" name="q4" value="thought"><span>Yes — I thought about it, but never actually searched</span></label>
+    <label class="opt"><input type="radio" name="q4" value="no"><span>No — it didn't cross my mind</span></label>
+  </div>
+
+  <div class="q hidden" data-q="Q5" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 5</div>
+    <p class="qtext">Where did you look?</p>
+    <p class="qhint">Select everything you used</p>
+    <label class="opt"><input type="checkbox" name="q5" value="Google search"><span>Google search</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Google Maps"><span>Google Maps</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Instagram"><span>Instagram</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="TikTok/YouTube"><span>TikTok or YouTube</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Hot Pepper Beauty"><span>Hot Pepper Beauty or another Japanese booking site</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Community"><span>Asked in a community (Reddit, Facebook group, Telegram)</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Friends"><span>Asked friends who'd been</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Hotel"><span>Hotel staff or concierge</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Walking"><span>Looked at salons while walking around</span></label>
+    <label class="opt"><input type="checkbox" name="q5" value="Other"><span>Something else</span></label>
+    <input type="text" class="inline-input" name="q5_other" placeholder="If something else — what?">
+  </div>
+
+  <div class="q hidden" data-q="Q6" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 6</div>
+    <p class="qtext">Roughly how many salons did you actually look at?</p>
+    <p class="qhint nomargin">Your best guess is fine</p>
+    <label class="opt"><input type="radio" name="q6" value="1-2"><span>1–2</span></label>
+    <label class="opt"><input type="radio" name="q6" value="3-5"><span>3–5</span></label>
+    <label class="opt"><input type="radio" name="q6" value="6-10"><span>6–10</span></label>
+    <label class="opt"><input type="radio" name="q6" value="10+"><span>More than 10</span></label>
+    <label class="opt"><input type="radio" name="q6" value="dk"><span>I don't remember</span></label>
+  </div>
+
+  <div class="q hidden" data-q="Q7" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 7</div>
+    <p class="qtext">About how much time did the whole thing take, all sessions combined?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q7" value="<15"><span>Under 15 minutes</span></label>
+    <label class="opt"><input type="radio" name="q7" value="15-30"><span>15–30 minutes</span></label>
+    <label class="opt"><input type="radio" name="q7" value="30-60"><span>30–60 minutes</span></label>
+    <label class="opt"><input type="radio" name="q7" value="1-3h"><span>1–3 hours</span></label>
+    <label class="opt"><input type="radio" name="q7" value="3h+"><span>More than 3 hours</span></label>
+    <label class="opt"><input type="radio" name="q7" value="dk"><span>I don't remember</span></label>
+  </div>
+
+  <div class="q hidden" data-q="Q8" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 8</div>
+    <p class="qtext">How many different websites or apps did you end up using?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q8" value="1"><span>Just one</span></label>
+    <label class="opt"><input type="radio" name="q8" value="2"><span>Two</span></label>
+    <label class="opt"><input type="radio" name="q8" value="3-4"><span>Three or four</span></label>
+    <label class="opt"><input type="radio" name="q8" value="5+"><span>Five or more</span></label>
+    <label class="opt"><input type="radio" name="q8" value="dk"><span>I don't remember</span></label>
+  </div>
+
+  <div class="q hidden" data-q="Q9" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 9</div>
+    <p class="qtext">How did it end?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q9" value="booked_online"><span>I booked online myself</span></label>
+    <label class="opt"><input type="radio" name="q9" value="booked_message"><span>I booked by phone, email, LINE or Instagram DM</span></label>
+    <label class="opt"><input type="radio" name="q9" value="booked_other"><span>Someone booked for me (hotel, friend, a local)</span></label>
+    <label class="opt"><input type="radio" name="q9" value="walkin"><span>I walked in without booking</span></label>
+    <label class="opt"><input type="radio" name="q9" value="gaveup"><span>I gave up and didn't go</span></label>
+    <label class="opt"><input type="radio" name="q9" value="notime"><span>I ran out of time on the trip</span></label>
+  </div>
+
+  <div class="q hidden" data-q="Q10" data-showif="q9:gaveup,notime">
+    <div class="qnum">Question 10</div>
+    <p class="qtext">What stopped you?</p>
+    <p class="qhint">Choose up to 3</p>
+    <div data-max="3">
+      <label class="opt"><input type="checkbox" name="q10" value="English unclear"><span>I couldn't tell whether they speak English</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="JP-only booking"><span>The booking system was Japanese-only</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Price unclear"><span>I couldn't work out the final price</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="No style match"><span>I couldn't find anyone who does the style I wanted</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="No availability"><span>Nothing available on my dates</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="JP phone/payment"><span>It needed a Japanese phone number, LINE or local payment</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Too expensive"><span>It looked too expensive</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Took too long"><span>It was taking too long and I lost interest</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Quality doubt"><span>I wasn't confident about quality or hygiene</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Not welcome"><span>I got the sense they don't take foreign customers</span></label>
+      <label class="opt"><input type="checkbox" name="q10" value="Other"><span>Something else</span></label>
+    </div>
+    <div class="counter">0 of 3 selected</div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" data-back>← Back</button>
+    <button class="btn-primary" data-next>Continue →</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 3: FRICTION ======== -->
+<section class="step" id="s3">
+  <div class="sec-label">Part 3 of 5 · Where it got hard</div>
+
+  <div class="q hidden" data-q="Q11" data-showif="q4:searched_went,searched_no">
+    <div class="qnum">Question 11</div>
+    <p class="qtext">Overall, how would you describe that process?</p>
+    <p class="qhint">1 = very easy · 5 = very difficult</p>
+    <div class="scale" data-scale>
+      <label><input type="radio" name="q11" value="1">1</label>
+      <label><input type="radio" name="q11" value="2">2</label>
+      <label><input type="radio" name="q11" value="3">3</label>
+      <label><input type="radio" name="q11" value="4">4</label>
+      <label><input type="radio" name="q11" value="5">5</label>
+    </div>
+    <div class="scale-ends"><span>Very easy</span><span>Very difficult</span></div>
+  </div>
+
+  <div class="q" data-q="Q12">
+    <div class="qnum">Question 12</div>
+    <p class="qtext">How much of a problem is each of these, when booking nails in Japan?</p>
+    <p class="qhint">One answer per row. If it's never come up for you, pick the last column.</p>
+    <table class="matrix">
+      <thead><tr><th></th><th>Not a<br>problem</th><th>Minor<br>problem</th><th>Major<br>problem</th><th>Doesn't<br>apply</th></tr></thead>
+      <tbody id="matrixbody"></tbody>
+    </table>
+  </div>
+
+  <div class="q" data-q="Q13">
+    <div class="qnum">Question 13</div>
+    <p class="qtext">Thinking about contacting a nail salon in Japan, how concerned are you about the language?</p>
+    <p class="qhint">1 = not concerned at all · 5 = very concerned</p>
+    <div class="scale" data-scale>
+      <label><input type="radio" name="q13" value="1">1</label>
+      <label><input type="radio" name="q13" value="2">2</label>
+      <label><input type="radio" name="q13" value="3">3</label>
+      <label><input type="radio" name="q13" value="4">4</label>
+      <label><input type="radio" name="q13" value="5">5</label>
+    </div>
+    <div class="scale-ends"><span>Not concerned</span><span>Very concerned</span></div>
+  </div>
+
+  <div class="q" data-q="Q14">
+    <div class="qnum">Question 14</div>
+    <p class="qtext">Have you ever used a translation app to handle a beauty or service appointment abroad?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q14" value="yes_fine"><span>Yes, and it worked fine</span></label>
+    <label class="opt"><input type="radio" name="q14" value="yes_awkward"><span>Yes, and it was awkward or caused a misunderstanding</span></label>
+    <label class="opt"><input type="radio" name="q14" value="would"><span>No, but I would</span></label>
+    <label class="opt"><input type="radio" name="q14" value="english_only"><span>No — I only book places where I know English works</span></label>
+    <label class="opt"><input type="radio" name="q14" value="never_needed"><span>No, never needed to</span></label>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" data-back>← Back</button>
+    <button class="btn-primary" data-next>Continue →</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 4: CRITERIA ======== -->
+<section class="step" id="s4">
+  <div class="sec-label">Part 4 of 5 · What drives your choice</div>
+
+  <div class="q" data-q="Q15">
+    <div class="qnum">Question 15</div>
+    <p class="qtext">Pick the 3 things that matter most when you choose a nail salon abroad.</p>
+    <p class="qhint">Exactly 3 — the constraint is the point</p>
+    <div data-max="3" id="q15box">
+      <label class="opt"><input type="checkbox" name="q15" value="Portfolio photos"><span>Photos of their actual work</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Clear pricing"><span>Clear, upfront pricing</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="English support"><span>Confidence they can communicate in English</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Reviews"><span>Reviews and ratings</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Location"><span>Location and how easy it is to get there</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Availability"><span>Availability on my dates</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Hygiene"><span>Hygiene and certification</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Fast booking"><span>How fast and simple booking is</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Recommendation"><span>A personal recommendation</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="Low price"><span>Being cheap</span></label>
+    </div>
+    <div class="counter">0 of 3 selected</div>
+  </div>
+
+  <div class="q hidden" data-q="Q16" id="q16">
+    <div class="qnum">Question 16</div>
+    <p class="qtext">Of those three, which is the single most important?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <div id="q16opts"></div>
+  </div>
+
+  <div class="q" data-q="Q17">
+    <div class="qnum">Question 17</div>
+    <p class="qtext">Which of these actually make you trust a salon?</p>
+    <p class="qhint">Select all that apply</p>
+    <label class="opt"><input type="checkbox" name="q17" value="Salon Instagram"><span>The salon's Instagram feed</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Specific artist work"><span>Work by the specific nail artist who'd do my nails</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Reviews with photos"><span>Customer reviews that include photos</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Booking site photos"><span>Photos on the booking website</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Interior photos"><span>Photos of the salon interior</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Rating score"><span>The number of reviews and the rating score</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Personal rec"><span>Being recommended by someone I know</span></label>
+    <label class="opt"><input type="checkbox" name="q17" value="Photos dont matter"><span>Honestly, photos don't influence me much</span></label>
+  </div>
+
+  <div class="q" data-q="Q18">
+    <div class="qnum">Question 18</div>
+    <p class="qtext">When you've booked beauty services abroad, how often did the final price differ from what you expected?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q18" value="always"><span>Almost always</span></label>
+    <label class="opt"><input type="radio" name="q18" value="often"><span>Often</span></label>
+    <label class="opt"><input type="radio" name="q18" value="sometimes"><span>Sometimes</span></label>
+    <label class="opt"><input type="radio" name="q18" value="rarely"><span>Rarely</span></label>
+    <label class="opt"><input type="radio" name="q18" value="never"><span>Never</span></label>
+    <label class="opt"><input type="radio" name="q18" value="na"><span>I've never booked one abroad</span></label>
+  </div>
+
+  <div class="q" data-q="Q19">
+    <div class="qnum">Question 19</div>
+    <p class="qtext">What would you expect to pay in Japan for a gel manicure with simple nail art?</p>
+    <p class="qhint">Don't look it up — "no idea" is a real answer</p>
+    <label class="opt"><input type="radio" name="q19" value="<5000"><span>Under ¥5,000</span></label>
+    <label class="opt"><input type="radio" name="q19" value="5-8k"><span>¥5,000–8,000</span></label>
+    <label class="opt"><input type="radio" name="q19" value="8-12k"><span>¥8,000–12,000</span></label>
+    <label class="opt"><input type="radio" name="q19" value="12-18k"><span>¥12,000–18,000</span></label>
+    <label class="opt"><input type="radio" name="q19" value="18k+"><span>Over ¥18,000</span></label>
+    <label class="opt"><input type="radio" name="q19" value="noidea"><span>I have no idea</span></label>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" data-back>← Back</button>
+    <button class="btn-primary" data-next>Continue →</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 5: CONCEPT ======== -->
+<section class="step" id="s5">
+  <div class="sec-label">Part 5 of 5 · One idea, and your honest read on it</div>
+
+  <div class="concept">
+    <p>A website where you browse nail salons in Japan that take non-Japanese-speaking customers. Real photos of their work, full prices shown upfront, and you book in English — no Japanese phone number needed.</p>
+  </div>
+
+  <div class="q" data-q="Q20">
+    <div class="qnum">Question 20</div>
+    <p class="qtext">First reaction?</p>
+    <p class="qhint">1 = not interesting to me · 5 = very interesting</p>
+    <div class="scale" data-scale>
+      <label><input type="radio" name="q20" value="1">1</label>
+      <label><input type="radio" name="q20" value="2">2</label>
+      <label><input type="radio" name="q20" value="3">3</label>
+      <label><input type="radio" name="q20" value="4">4</label>
+      <label><input type="radio" name="q20" value="5">5</label>
+    </div>
+    <div class="scale-ends"><span>Not interesting</span><span>Very interesting</span></div>
+  </div>
+
+  <div class="q" data-q="Q21">
+    <div class="qnum">Question 21</div>
+    <p class="qtext">If this existed before your next trip to Japan, would you use it?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q21" value="definitely"><span>I definitely would</span></label>
+    <label class="opt"><input type="radio" name="q21" value="probably"><span>I probably would</span></label>
+    <label class="opt"><input type="radio" name="q21" value="unsure"><span>Not sure</span></label>
+    <label class="opt"><input type="radio" name="q21" value="probably_not"><span>I probably wouldn't</span></label>
+    <label class="opt"><input type="radio" name="q21" value="definitely_not"><span>I definitely wouldn't</span></label>
+  </div>
+
+  <div class="q" data-q="Q22">
+    <div class="qnum">Question 22</div>
+    <p class="qtext">What would make you hesitate, or not use it at all?</p>
+    <p class="qhint">A sentence or two. Blunt is helpful.</p>
+    <textarea name="q22" rows="3" placeholder="Optional"></textarea>
+  </div>
+
+  <div class="q" data-q="Q23">
+    <div class="qnum">Question 23</div>
+    <p class="qtext">Say the service picked 3 salons matching your style and handled the booking. Which is closer to how you feel?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q23" value="prefer_concierge"><span>I'd rather that than search myself</span></label>
+    <label class="opt"><input type="radio" name="q23" value="shortlist_only"><span>I'd want the shortlist, but I'd book myself</span></label>
+    <label class="opt"><input type="radio" name="q23" value="browse_self"><span>I'd rather browse and choose myself</span></label>
+    <label class="opt"><input type="radio" name="q23" value="depends_price"><span>Depends what it costs</span></label>
+    <label class="opt"><input type="radio" name="q23" value="no"><span>I wouldn't use that</span></label>
+  </div>
+
+  <div class="q" data-q="Q24">
+    <div class="qnum">Question 24</div>
+    <p class="qtext">How would you expect that shortlist-and-booking service to be paid for?</p>
+    <p class="qhint nomargin">Pick one</p>
+    <label class="opt"><input type="radio" name="q24" value="free"><span>Free — I wouldn't pay for it</span></label>
+    <label class="opt"><input type="radio" name="q24" value="built_in"><span>Built into the salon price</span></label>
+    <label class="opt"><input type="radio" name="q24" value="≤1000"><span>I'd pay up to ¥1,000</span></label>
+    <label class="opt"><input type="radio" name="q24" value="1-3k"><span>I'd pay ¥1,000–3,000</span></label>
+    <label class="opt"><input type="radio" name="q24" value="3k+"><span>I'd pay more than ¥3,000</span></label>
+  </div>
+
+  <div class="q" data-q="Q25">
+    <div class="qnum">Question 25</div>
+    <p class="qtext">Want early access when we launch?</p>
+    <p class="qhint">Only if you actually want it — a "no thanks" is useful data too</p>
+    <label class="opt"><input type="radio" name="q25" value="email"><span>Yes — email me</span></label>
+    <input type="email" class="inline-input" name="q25_email" placeholder="your@email.com">
+    <label class="opt"><input type="radio" name="q25" value="instagram"><span>Yes — reach me on Instagram</span></label>
+    <input type="text" class="inline-input" name="q25_ig" placeholder="@yourhandle">
+    <label class="opt"><input type="radio" name="q25" value="no"><span>No thanks</span></label>
+  </div>
+
+  <div class="q" data-q="Q26">
+    <div class="qnum">Question 26</div>
+    <p class="qtext">Anything about booking beauty services abroad that annoys you, that we didn't ask about?</p>
+    <p class="qhint">Optional, but this is where the good stuff usually is</p>
+    <textarea name="q26" rows="3" placeholder="Optional"></textarea>
+  </div>
+
+  <div class="q" data-q="Q27">
+    <div class="qnum">Question 27</div>
+    <p class="qtext">Last thing — a few quick details</p>
+    <p class="qhint">Age range</p>
+    <div class="scale" data-scale style="margin-bottom:16px">
+      <label><input type="radio" name="q27_age" value="18-24">18–24</label>
+      <label><input type="radio" name="q27_age" value="25-34">25–34</label>
+      <label><input type="radio" name="q27_age" value="35-44">35–44</label>
+      <label><input type="radio" name="q27_age" value="45-54">45–54</label>
+      <label><input type="radio" name="q27_age" value="55+">55+</label>
+    </div>
+    <p class="qhint" style="margin-bottom:0">Where do you live?</p>
+    <input type="text" name="q27_country" placeholder="Country">
+    <p class="qhint" style="margin:16px 0 0">How would you describe your travel style?</p>
+    <label class="opt"><input type="radio" name="q27_style" value="budget"><span>Budget</span></label>
+    <label class="opt"><input type="radio" name="q27_style" value="mid"><span>Mid-range</span></label>
+    <label class="opt"><input type="radio" name="q27_style" value="comfort"><span>Comfort / luxury</span></label>
+    <label class="opt"><input type="radio" name="q27_style" value="mixed"><span>Mixed — depends on the trip</span></label>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" data-back>← Back</button>
+    <button class="btn-primary" data-next>Submit →</button>
+  </div>
+</section>
+
+<!-- ======== END ======== -->
+<section class="step" id="s6">
+  <div class="end">
+    <h2>That's it — thank you.</h2>
+    <p>This genuinely changes what we build next. If you left your email, you'll hear from us before launch and not a moment more often.</p>
+    <div class="answers">
+      <h3>Preview mode — your answers</h3>
+      <dl id="dump"></dl>
+    </div>
+  </div>
+</section>
+
+<section class="disq" id="disq">
+  <h2>Thanks for your time.</h2>
+  <p>This study is only for people who travel to Japan and get their nails done — so we'll let you off the hook here.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  const steps=[...document.querySelectorAll('section.step')];
+  const bar=document.getElementById('barfill'), pct=document.getElementById('pct');
+  let cur=0;
+
+  // --- Q12 matrix rows ---
+  const rows=[
+    "Working out whether the salon serves non-Japanese-speaking customers",
+    "Knowing the final price before booking",
+    "Finding photos of the salon's actual work",
+    "Booking without a Japanese phone number or app",
+    "Knowing whether they can do the style I want",
+    "Understanding what's included (removal, length, art, extras)",
+    "Finding a salon near where I'm staying",
+    "Trusting the reviews I can find"
+  ];
+  const tb=document.getElementById('matrixbody');
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r+'</td>'+['none','minor','major','na']
+      .map(v=>'<td><input type="radio" name="q12_'+i+'" value="'+v+'"></td>').join('');
+    tb.appendChild(tr);
+  });
+
+  // --- checked-state styling ---
+  document.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.type==='radio'&&t.name){
+      document.querySelectorAll('input[name="'+CSS.escape(t.name)+'"]').forEach(i=>{
+        const l=i.closest('label'); if(l) l.classList.toggle('checked', i.checked);
+      });
+    }
+    if(t.type==='checkbox'){
+      const l=t.closest('label'); if(l) l.classList.toggle('checked', t.checked);
+    }
+    enforceMax(t); showHide(); buildQ16();
+  });
+
+  // --- max-N checkbox groups ---
+  function enforceMax(t){
+    if(t.type!=='checkbox') return;
+    const box=t.closest('[data-max]'); if(!box) return;
+    const max=+box.dataset.max;
+    const boxes=[...box.querySelectorAll('input[type=checkbox]')];
+    const n=boxes.filter(b=>b.checked).length;
+    boxes.forEach(b=>{ b.disabled = !b.checked && n>=max; });
+    const c=box.parentElement.querySelector('.counter');
+    if(c){ c.textContent=n+' of '+max+' selected'; c.classList.toggle('full', n===max); }
+  }
+
+  // --- conditional questions ---
+  function showHide(){
+    document.querySelectorAll('[data-showif]').forEach(q=>{
+      const [name,vals]=q.dataset.showif.split(':');
+      const sel=document.querySelector('input[name="'+name+'"]:checked');
+      q.classList.toggle('hidden', !(sel && vals.split(',').includes(sel.value)));
+    });
+  }
+
+  // --- Q16 piped from Q15 ---
+  function buildQ16(){
+    const picked=[...document.querySelectorAll('input[name=q15]:checked')].map(i=>i.value);
+    const wrap=document.getElementById('q16'), opts=document.getElementById('q16opts');
+    if(picked.length===3){
+      const prev=document.querySelector('input[name=q16]:checked')?.value;
+      opts.innerHTML=picked.map(v=>
+        '<label class="opt'+(v===prev?' checked':'')+'"><input type="radio" name="q16" value="'+v+'"'+(v===prev?' checked':'')+'><span>'+v+'</span></label>'
+      ).join('');
+      wrap.classList.remove('hidden');
+    } else { wrap.classList.add('hidden'); opts.innerHTML=''; }
+  }
+
+  // --- navigation ---
+  function go(i){
+    steps[cur].classList.remove('active');
+    cur=i;
+    steps[cur].classList.add('active');
+    const total=steps.length-1;
+    const p = cur===0?0:Math.round(cur/total*100);
+    bar.style.width=p+'%';
+    pct.textContent = cur===0?'Intro' : (cur===total?'Done':p+'% done');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
+    // screener disqualification
+    if(cur===1){
+      const q1=document.querySelector('input[name=q1]:checked')?.value;
+      const q2=document.querySelector('input[name=q2]:checked')?.value;
+      if(q1==='none'||q2==='never'){
+        steps[cur].classList.remove('active');
+        document.getElementById('disq').style.display='block';
+        bar.style.width='100%'; pct.textContent='Done';
+        window.scrollTo({top:0,behavior:'smooth'});
+        return;
+      }
+    }
+    if(cur===steps.length-2){ dump(); }
+    go(Math.min(cur+1, steps.length-1));
+  }));
+  document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(Math.max(cur-1,0))));
+
+  // --- answer dump (preview only) ---
+  function dump(){
+    const dl=document.getElementById('dump'); dl.innerHTML='';
+    const seen=new Set(); let any=false;
+    document.querySelectorAll('main input, main textarea').forEach(el=>{
+      if(!el.name||seen.has(el.name)) return;
+      seen.add(el.name);
+      let val='';
+      if(el.type==='radio'){ val=document.querySelector('input[name="'+CSS.escape(el.name)+'"]:checked')?.value||''; }
+      else if(el.type==='checkbox'){ val=[...document.querySelectorAll('input[name="'+CSS.escape(el.name)+'"]:checked')].map(i=>i.value).join(', '); }
+      else { val=el.value.trim(); }
+      if(!val) return;
+      any=true;
+      const dt=document.createElement('dt'); dt.textContent=el.name.toUpperCase().replace('_',' · ');
+      const dd=document.createElement('dd'); dd.textContent=val;
+      dl.append(dt,dd);
+    });
+    if(!any){ dl.innerHTML='<dd>No answers recorded — this is a preview of the form, nothing is sent anywhere.</dd>'; }
+  }
+
+  showHide();
+})();
+</script>
+</body>
+</html>
